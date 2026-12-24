@@ -454,6 +454,25 @@ against `prevHash = '0'.repeat(64)`.
 
 Fixed pipeline order — every exit audits exactly once:
 
+```mermaid
+flowchart TB
+    REQ["agent request (tool + args)"] --> VAL["validate"]
+    VAL --> POLICY["policy.evaluate"]
+    POLICY -->|deny| AUDIT["audit: 'denied'"]
+    POLICY -->|requireApproval| APPROVAL["ApprovalGate<br/>(TTL auto-deny)"]
+    POLICY -->|allow| TAINT["taint check"]
+    APPROVAL -->|resolved allow| TAINT
+    APPROVAL -->|denied / timeout| AUDIT
+    TAINT -->|tainted arg at blocked position| AUDIT
+    TAINT -->|clean| EGRESS["egress check (network tools)"]
+    EGRESS -->|blocked| AUDIT
+    EGRESS -->|allowed| EXEC["executor (timeout, signal)"]
+    EXEC --> AUDIT
+    AUDIT --> CHAIN["AuditJournal: SHA-256<br/>hash chain, JSONL, verify()"]
+```
+
+The same pipeline as an ASCII sketch:
+
 ```
                         ┌──────────────────────────────────────────────┐
                         │                 ToolGate.execute             │
@@ -484,6 +503,17 @@ Fixed pipeline order — every exit audits exactly once:
 
 The `clock` option drives timestamps and durations (injectable for deterministic
 tests); executor timeouts use wall-clock timers.
+
+## Documentation
+
+| Document                                     | Contents                                                                            |
+| -------------------------------------------- | ----------------------------------------------------------------------------------- |
+| [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) | The five controls with Mermaid diagrams, execution pipeline, module rules           |
+| [docs/DECISIONS.md](docs/DECISIONS.md)       | 8-entry decision log (fail-closed, ordered rules, taint granularity, hash chaining) |
+| [docs/TESTING.md](docs/TESTING.md)           | Test policy, 175-case inventory, 7 fast-check invariants                            |
+| [docs/BENCHMARKS.md](docs/BENCHMARKS.md)     | Measured gate overhead (~5.4 µs full pipeline) and reproduce commands               |
+| [docs/SECURITY.md](docs/SECURITY.md)         | Threat model with honest limits (DNS rebinding, taint approximation)                |
+| [docs/RESEARCH.md](docs/RESEARCH.md)         | Fail-safe defaults, SSRF mitigations, taint tracking, chained audit logs            |
 
 ## Design decisions
 

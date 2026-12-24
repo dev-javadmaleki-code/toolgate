@@ -35,6 +35,14 @@
     ".": {
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./langchain": {
+      "types": "./dist/langchain/index.d.ts",
+      "import": "./dist/langchain/index.js"
+    },
+    "./langgraph": {
+      "types": "./dist/langgraph/index.d.ts",
+      "import": "./dist/langgraph/index.js"
     }
   },
   "files": [
@@ -59,6 +67,8 @@
   },
   "devDependencies": {
     "@eslint/js": "^9.0.0",
+    "@langchain/core": "^1.5.7",
+    "@langchain/langgraph": "^1.8.2",
     "@types/node": "^24.0.0",
     "@vitest/coverage-v8": "^5.1.2",
     "eslint": "^9.0.0",
@@ -69,5 +79,17 @@
     "typescript": "^5.9.0",
     "typescript-eslint": "^8.0.0",
     "vitest": "^5.1.2"
+  },
+  "peerDependencies": {
+    "@langchain/core": ">=1.0.0 <2",
+    "@langchain/langgraph": ">=1.0.0 <2"
+  },
+  "peerDependenciesMeta": {
+    "@langchain/core": {
+      "optional": true
+    },
+    "@langchain/langgraph": {
+      "optional": true
+    }
   }
 }

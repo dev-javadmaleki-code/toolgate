@@ -504,6 +504,37 @@ The same pipeline as an ASCII sketch:
 The `clock` option drives timestamps and durations (injectable for deterministic
 tests); executor timeouts use wall-clock timers.
 
+## LangChain.js / LangGraph.js integrations (optional)
+
+Governed tools for the two big agent frameworks, via subpath exports:
+
+```bash
+npm install toolgate @langchain/core @langchain/langgraph   # optional peers
+```
+
+**A gated LangChain tool** (`toolgate/langchain`):
+
+```ts
+import { toGatedTool } from 'toolgate/langchain'
+
+const search = toGatedTool({ name: 'search.query', description: '…', gate, executor })
+// allowed calls run the executor; denials return feedback the model can recover from
+// (onDenial: 'throw' rejects instead, for strict pipelines)
+```
+
+**A governed LangGraph agent** (`toolgate/langgraph`) — `createGatedAgent` wires
+a StateGraph with state-driven execution, conditional routing (model asked for
+tools → gated `tools` node, else → `END`), retry and recovery (denials, unknown
+tools and errors come back as `ToolMessage` feedback instead of crashing the
+graph), and checkpointing (pass `new MemorySaver()`); every terminal tool
+outcome lands in the audit journal. `createGatedToolNode` is exported for
+custom graphs.
+
+Both integrations are **optional**: `@langchain/core` and
+`@langchain/langgraph` are optional peer dependencies — the core package stays
+dependency-free. The adapters are tested (11 cases) against the real 1.x
+framework interfaces with a deterministic scripted model.
+
 ## Documentation
 
 | Document                                     | Contents                                                                            |

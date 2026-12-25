@@ -8,7 +8,7 @@
 
 **Security runtime for AI agent tool calls: policy engine, taint tracking, approval gates, egress control and audit journal.**
 
-> Part of the [ai-engineering-portfolio](https://github.com/dev-javadmaleki-code/ai-engineering-portfolio) collection.
+> Part of the [llm-infra-stack](https://github.com/dev-javadmaleki-code/llm-infra-stack) collection.
 
 toolgate is a small, dependency-free TypeScript layer that sits **between an LLM-driven
 agent and the tools it wants to invoke**. Every tool call passes an ordered,
